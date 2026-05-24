@@ -1,0 +1,31 @@
+🔍 BTLO — Curiosity (Digital Forensics) 
+Platform: Blue Team Labs Online | Difficulty: Very Easy | Category: Digital Forensics | Points: 15/15
+Scenario
+Investigated a suspected insider threat at NAE Systems where an employee may have exfiltrated unreleased product source code.
+Tools Used
+
+MFTECmd.exe (Zimmerman Tools) — parsed the $J USN Journal artifact
+Timeline Explorer (Zimmerman Tools) — analyzed file events chronologically
+
+What I Did
+
+Extracted and parsed the $J (USN Journal) artifact using MFTECmd to generate a CSV of all file system events
+Loaded results into Timeline Explorer and filtered/grouped by filename and extension
+Identified company-owned invoices and .docx files on the workstation
+Discovered the stolen unreleased product: HomePilot
+Traced file renaming events (homepilot-v1.zip, v2, main) using RenameNewName journal entries
+Identified archive creation, browser download for anti-forensics, and exact timestamps of file creation events
+
+Key Concepts Learned
+
+$J / USN Journal records every file event (create, rename, delete, modify)
+FileCreate = first write to disk
+RenameNewName / RenameOldName = file renamed
+Temp files starting with $I / $R are Word/Recycle Bin artifacts — not real files
+Anti-forensics detection: browser downloaded to cover tracks
+
+MITRE ATT&CK Mapping
+
+T1074 — Data Staged
+T1560 — Archive Collected Data
+T1070 — Indicator Removal (browser download)
