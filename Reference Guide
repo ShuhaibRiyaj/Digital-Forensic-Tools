@@ -1,0 +1,93 @@
+# 🔍 Digital Forensics Tools Reference
+
+## Disk & File System Analysis
+- **Autopsy** – GUI forensic platform built on The Sleuth Kit
+- **The Sleuth Kit (TSK)** – CLI tools for disk image analysis (`mmls`, `fls`, `icat`)
+- **FTK Imager** – Disk imaging and evidence preview
+- **dd / dcfldd / dc3dd** – Raw disk imaging (`dd if=/dev/sda of=image.img bs=512`)
+- **TestDisk / PhotoRec** – Partition recovery and file carving
+
+## Memory Forensics
+- **Volatility 3** – Memory dump analysis (`vol -f mem.dmp windows.pslist`)
+- **Rekall** – Memory forensics framework (now merged into Volatility)
+- **LiME** – Linux Memory Extractor (kernel module for live capture)
+
+## Network Forensics
+- **Wireshark** – PCAP analysis (`tshark -r cap.pcap -Y "http"`)
+- **Zeek (Bro)** – Network traffic analysis framework
+- **NetworkMiner** – Passive network sniffer and artifact extractor
+- **Scapy** – Packet crafting and analysis in Python
+
+## Log Analysis
+- **Chainsaw** – Fast Windows event log hunting (`chainsaw hunt evtx/ -s sigma/`)
+- **Hayabusa** – Sigma-based Windows log analyzer
+- **LogParser** – Microsoft tool for querying logs with SQL syntax
+- **Splunk / Elastic Stack** – SIEM-level log ingestion and search
+
+## Malware & Binary Analysis
+- **YARA** – Pattern matching for malware identification (`yara rules.yar target/`)
+- **Ghidra** – NSA reverse engineering framework
+- **Cutter (Rizin)** – GUI for reverse engineering
+- **PEStudio** – Static analysis of Windows PE files
+- **Detect-It-Easy (DIE)** – Packer/compiler identifier
+
+## Artifact & Registry Analysis
+- **RegRipper** – Windows registry parsing (`rip.pl -r NTUSER.DAT -f ntuser`)
+- **ShellBagsExplorer** – GUI for shellbag artifact analysis
+- **LECmd / JLECmd / PECmd** – Eric Zimmermann's tools for LNK, JumpLists, Prefetch
+- **MFTECmd** – Master File Table parser
+
+## Mobile Forensics
+- **Cellebrite UFED** – Industry standard mobile extraction (commercial)
+- **Magnet AXIOM** – Mobile + desktop artifact analysis (commercial)
+- **MVT (Mobile Verification Toolkit)** – Spyware detection on iOS/Android (`mvt-ios check-backup`)
+- **Andriller** – Android forensics (ADB-based)
+
+## Imaging & Hashing
+```bash
+# Disk image with hash verification
+dcfldd if=/dev/sda of=image.dd bs=512 hash=sha256 hashlog=hash.txt
+
+# Verify integrity
+sha256sum -c hash.txt
+
+# Mount image read-only
+mount -o ro,loop image.dd /mnt/evidence
+```
+
+## Quick Volatility 3 Cheatsheet
+```bash
+vol -f mem.dmp windows.pslist        # Running processes
+vol -f mem.dmp windows.netscan       # Network connections
+vol -f mem.dmp windows.cmdline       # Command line args
+vol -f mem.dmp windows.filescan      # Files in memory
+vol -f mem.dmp windows.dlllist       # Loaded DLLs
+```
+
+## Quick Autopsy CLI (TSK)
+```bash
+mmls image.dd                        # Partition layout
+fls -r -o 2048 image.dd             # File listing (offset 2048)
+icat -o 2048 image.dd 128 > file    # Extract file by inode
+mactime -b body.txt -d > timeline.csv  # Build timeline
+```
+
+## YARA Quick Rule Template
+```yara
+rule SuspiciousString {
+    meta:
+        author = "you"
+        date = "2026-05-28"
+    strings:
+        $s1 = "malicious_string" ascii
+        $s2 = { 4D 5A 90 00 }
+    condition:
+        any of them
+}
+```
+
+## Resources
+- [Eric Zimmermann Tools](https://ericzimmerman.github.io/)
+- [DFIR.training](https://www.dfir.training/)
+- [Volatility Docs](https://volatility3.readthedocs.io/)
+- [Awesome Forensics](https://github.com/cugu/awesome-forensics)
